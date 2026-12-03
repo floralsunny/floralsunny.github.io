@@ -1,7 +1,7 @@
 /* POS TOKO service worker: cache cangkang aplikasi agar terbuka instan & tetap tampil saat offline.
    Panggilan API (POST ke Apps Script) TIDAK pernah dicache. Naikkan VERSI setiap kali file aplikasi diperbarui. */
-const VERSI = 'pos-v11';
-const SHELL = ['./', 'index.html', 'style.css?v=11', 'app.js?v=11', 'config.js', 'manifest.json',
+const VERSI = 'pos-v12';
+const SHELL = ['./', 'index.html', 'style.css?v=12', 'app.js?v=12', 'config.js', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
