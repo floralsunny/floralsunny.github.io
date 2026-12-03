@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=10` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v11`, `?v=11`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=11` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v12`, `?v=12`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -35,3 +35,7 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=10`
 - Keamanan: endpoint bisa dipanggil siapa saja yang tahu URL-nya, jadi akses dijaga PIN. Backend membatasi 15 percobaan PIN salah per 5 menit. Gunakan PIN 6 angka dan jangan sebar URL.
 - Jika muncul "Tidak ada koneksi ke server": pastikan deployment Web app = **Anyone**, URL berakhiran `/exec` (bukan `/dev`), dan sudah deploy versi terbaru.
 - iPhone dapat menghapus data situs bila aplikasi tidak dibuka lama; cukup login ulang.
+
+## Catatan tampilan (v11)
+- HP: menu tab bawah (4 menu utama + tombol Menu), keranjang kasir berupa bottom-sheet dengan bilah "N item · total" di atas menu. Tablet: tab bawah penuh + kasir 2 panel. Desktop (>= 1024 px): sidebar kiri.
+- Ikon aplikasi: `icons/icon.svg` (sumber) dan PNG 192/512/maskable/apple-touch. Ganti file ini bila ingin logo toko sendiri, lalu naikkan versi cache.
