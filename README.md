@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=11` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v12`, `?v=12`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=12` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v13`, `?v=13`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -39,3 +39,9 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=11`
 ## Catatan tampilan (v11)
 - HP: menu tab bawah (4 menu utama + tombol Menu), keranjang kasir berupa bottom-sheet dengan bilah "N item · total" di atas menu. Tablet: tab bawah penuh + kasir 2 panel. Desktop (>= 1024 px): sidebar kiri.
 - Ikon aplikasi: `icons/icon.svg` (sumber) dan PNG 192/512/maskable/apple-touch. Ganti file ini bila ingin logo toko sendiri, lalu naikkan versi cache.
+
+## Catatan versi v12
+- Semua tanggal berupa kalender klik-pilih (tidak perlu mengetik). Riwayat order punya pilihan Hari ini, Kemarin, Minggu ini, Bulan ini, Semua.
+- Menu baru **HPP Maker** (simulator & penilaian harga, audit harga semua produk, skenario tersimpan). Beri akses lewat Akun > Peran.
+- Dashboard, Kas, Produksi, Pengeluaran, Pemasukan, Laba rugi tampil instan dari data terakhir lalu menyegarkan diri; backend menyimpan hasil query sampai data berubah.
+- **Wajib deploy ulang Code.gs** (Manage deployments > New version) agar menu baru dan cache query aktif.

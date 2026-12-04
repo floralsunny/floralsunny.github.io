@@ -333,3 +333,19 @@ nav .lgo{width:32px;height:32px}
   #off{left:var(--side)}
 }
 @media print{body.app{padding:0!important}nav,#sheet,.fab,#cbk{display:none!important}body::before{display:none}}
+/* ===== v12: tanggal klik-pilih, HPP Maker ===== */
+input[type=date],input[type=datetime-local]{cursor:pointer;min-height:40px}
+input[type=date].dt{width:auto;min-width:142px;text-align:left}
+.bar2 .cu input[type=date]{min-width:136px}
+.dl{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);margin:0;font-weight:600}
+.dl input{font-size:13px}
+.hsl{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.hsl select{flex:1 1 38%;min-width:0}
+.hsl input{width:78px;flex:0 0 auto}
+.hsl .num{min-width:74px;text-align:right;font-size:13px}
+.hsl2{display:flex;gap:6px;margin:0 0 8px;align-items:center}
+.hsl2 input{flex:1;min-width:0}
+.hsbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:6;border:1px solid var(--line2);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.hsh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.hsn{margin-top:4px;font-size:13px}
+
