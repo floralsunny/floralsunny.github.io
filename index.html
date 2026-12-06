@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <style>
 .splash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:70vh;color:var(--muted,#cdbfb4);font:600 14px system-ui,sans-serif}
 .splash img{width:96px;height:96px;border-radius:22px;animation:pulse 1.4s ease-in-out infinite}
@@ -33,7 +33,7 @@ window.addEventListener('error',function(e){var m=document.getElementById('main'
   var t=document.createElement('b');t.textContent='Terjadi kesalahan pada halaman';d.appendChild(t);
   var p=document.createElement('p');p.textContent=String(e.message||e.error)+' (baris '+(e.lineno||'?')+')';d.appendChild(p);m.appendChild(d)});
 </script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)window.addEventListener('load',function(){navigator.serviceWorker.register('service-worker.js').catch(function(){})});
 </script>
