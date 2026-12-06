@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=14` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v14`, `?v=14`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=15` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v15`, `?v=15`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -57,3 +57,7 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=14`
 ## Catatan versi v14
 - Perbaikan: tanggal & jam order yang diubah (admin) saat edit dari Riwayat kini tersimpan, dan tanggal di struk ikut berubah.
 - HPP Maker: grafik titik impas (BEP) dan grafik pembagian harga jual (bahan, biaya, potongan, laba).
+
+## Catatan versi v15
+- Perbaikan urutan: daftar order/kas kini diurutkan menurut tanggal & jam, bukan urutan baris di Sheet. Order lama yang diedit tidak lagi muncul di paling atas.
+- Tombol urut **Terbaru / Terlama** di Riwayat order, Kas, Pengeluaran, Pemasukan, Riwayat produksi, dan Log order dihapus.
