@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=13` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v13`, `?v=13`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=14` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v14`, `?v=14`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -53,3 +53,7 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=13`
 - Setiap produk punya pilihan **Cetak tiket ke** (Dapur / Bar / Tidak dicetak). Kosong dianggap Dapur.
 - **Wajib deploy ulang Code.gs** (versi baru). Sheet baru (Promo, Pelanggan, Hutang) dan kolom baru dibuat otomatis.
 - Printer Bluetooth langsung dan notifikasi memakai Web Bluetooth / Notification API: butuh Chrome (Android / desktop) dan HTTPS (GitHub Pages sudah HTTPS). iPhone / Safari tidak mendukung Web Bluetooth.
+
+## Catatan versi v14
+- Perbaikan: tanggal & jam order yang diubah (admin) saat edit dari Riwayat kini tersimpan, dan tanggal di struk ikut berubah.
+- HPP Maker: grafik titik impas (BEP) dan grafik pembagian harga jual (bahan, biaya, potongan, laba).
