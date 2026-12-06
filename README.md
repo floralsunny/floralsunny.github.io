@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=12` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v13`, `?v=13`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=13` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v13`, `?v=13`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -45,3 +45,11 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=12`
 - Menu baru **HPP Maker** (simulator & penilaian harga, audit harga semua produk, skenario tersimpan). Beri akses lewat Akun > Peran.
 - Dashboard, Kas, Produksi, Pengeluaran, Pemasukan, Laba rugi tampil instan dari data terakhir lalu menyegarkan diri; backend menyimpan hasil query sampai data berubah.
 - **Wajib deploy ulang Code.gs** (Manage deployments > New version) agar menu baru dan cache query aktif.
+
+## Catatan versi v13 (F&B)
+- **Menu baru:** Antrian (dapur / bar), Promo, Pelanggan (CRM mini), Jadwal Produksi. Beri akses di Akun > Peran.
+- **Kas > Hutang & piutang**, ekspor Excel di semua menu, kalender klik-pilih, checkbox dirapikan, pratinjau struk 58 / 80 mm + tiket dapur / bar.
+- **Perangkat ini** (Akun): sambungkan printer (Bluetooth BLE, USB, Serial, RawBT), cetak otomatis struk / tiket, peran perangkat dapur / bar, notifikasi.
+- Setiap produk punya pilihan **Cetak tiket ke** (Dapur / Bar / Tidak dicetak). Kosong dianggap Dapur.
+- **Wajib deploy ulang Code.gs** (versi baru). Sheet baru (Promo, Pelanggan, Hutang) dan kolom baru dibuat otomatis.
+- Printer Bluetooth langsung dan notifikasi memakai Web Bluetooth / Notification API: butuh Chrome (Android / desktop) dan HTTPS (GitHub Pages sudah HTTPS). iPhone / Safari tidak mendukung Web Bluetooth.

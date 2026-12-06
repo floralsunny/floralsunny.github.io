@@ -33,7 +33,7 @@ window.addEventListener('error',function(e){var m=document.getElementById('main'
   var t=document.createElement('b');t.textContent='Terjadi kesalahan pada halaman';d.appendChild(t);
   var p=document.createElement('p');p.textContent=String(e.message||e.error)+' (baris '+(e.lineno||'?')+')';d.appendChild(p);m.appendChild(d)});
 </script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)window.addEventListener('load',function(){navigator.serviceWorker.register('service-worker.js').catch(function(){})});
 </script>

@@ -29,3 +29,15 @@ self.addEventListener('fetch', e => {
     return hit || net;
   }));
 });
+
+/* Notifikasi: buka / fokuskan aplikasi saat notifikasi diketuk. Handler 'push' siap dipakai bila nanti ada server push (FCM / Cloudflare Worker). */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => 'focus' in x); return c ? c.focus() : self.clients.openWindow('./');
+  }));
+});
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'POS TOKO', { body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag }));
+});
