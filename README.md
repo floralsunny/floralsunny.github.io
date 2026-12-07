@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=15` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v15`, `?v=15`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=16` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v16`, `?v=16`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -61,3 +61,12 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=15`
 ## Catatan versi v15
 - Perbaikan urutan: daftar order/kas kini diurutkan menurut tanggal & jam, bukan urutan baris di Sheet. Order lama yang diedit tidak lagi muncul di paling atas.
 - Tombol urut **Terbaru / Terlama** di Riwayat order, Kas, Pengeluaran, Pemasukan, Riwayat produksi, dan Log order dihapus.
+
+## Catatan versi v16
+- **Pengeluaran > Belanja Bahan Baku:** banyak bahan sekaligus dalam satu simpan (tiap bahan tetap punya baris Kas sendiri, bisa dihapus satu per satu).
+- **Foto struk belanja:** ambil foto / pilih dari galeri, item dibaca otomatis lalu dicocokkan ke bahan. Hasil bisa dikoreksi sebelum disimpan.
+- Pengaktifan pemindai (sekali saja, oleh admin):
+  1. Buat API key di console.anthropic.com (akun API berbayar per pemakaian).
+  2. Tempel `Code.gs` baru, di editor Apps Script pilih fungsi **authorize** lalu Run dan izinkan akses koneksi keluar, kemudian deploy versi baru.
+  3. Di aplikasi: Akun > Pemindai struk (AI), isi API key, pilih model, Simpan.
+- Key hanya disimpan di Script Properties server, tidak pernah dikirim ke perangkat. Batas 100 struk per hari.

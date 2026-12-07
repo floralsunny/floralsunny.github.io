@@ -24,7 +24,7 @@ const A={},CR={};
 S.ck={};
 const dIn=(id,v)=>`<input class=dt type=date id=${id} value="${v||''}">`;
 const dv_=id=>(document.getElementById(id)||{}).value||'';
-const WR=['hbayar','checkout','ordel','belanja','income','opname','produksi','produksidel','kastgl','save','del','cleardata','setcfg'];
+const WR=['belanjam','hbayar','checkout','ordel','belanja','income','opname','produksi','produksidel','kastgl','save','del','cleardata','setcfg'];
 const stale=()=>{Object.values(S.ck).forEach(c=>c.t=0);Object.keys(S.ts).forEach(k=>S.ts[k]=0)};
 let _ck;const ckSave=()=>{clearTimeout(_ck);_ck=setTimeout(()=>{try{if(!S.u)return;const j=JSON.stringify({uid:S.u.id,c:S.ck});if(j.length<900000)sessionStorage.setItem('pos_ck',j)}catch(e){}},500)};
 const ckLoad=()=>{try{const h=JSON.parse(sessionStorage.getItem('pos_ck')||'null');if(h&&S.u&&h.uid==S.u.id){S.ck=h.c||{};Object.values(S.ck).forEach(c=>c.t=0)}}catch(e){}};
@@ -465,9 +465,9 @@ async function vExp(){S.exp=S.exp||{kat:'Belanja Bahan Baku'};await swrView(['Ba
 function drawExp(){const cats=['Belanja Bahan Baku',...(S.cfg.katKeluar||'').split(',').map(s=>s.trim()).filter(c=>c&&c!='Belanja Bahan Baku')],bb=S.exp.kat=='Belanja Bahan Baku';
 ['Bunga','Pajak'].forEach(c=>{if(!cats.includes(c))cats.push(c)});if(!cats.includes(S.exp.kat))S.exp.kat=cats[0];
 const L=recent(S.d.KasL.filter(x=>x.jenis=='out'||x.jenis=='loss'),'exp',40);
-$('#main').innerHTML=`<div class=bar><h2>Pengeluaran</h2><button class="btn g" data-a=exp data-k=keluar>Ekspor</button></div><div class=card><div class=row><label>Kategori<select data-e=kat>${cats.map(c=>`<option ${c==S.exp.kat?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label>Jenis transaksi<select id=em><option>Tunai</option><option>QRIS</option></select></label></div>
-${bb?(S.d.Bahan.length?`<div class=row><label>Bahan baku<select id=eb>${S.d.Bahan.map(b=>`<option value=${b.id}>${esc(b.nama)}${b.kemasan?' ('+esc(b.kemasan)+(+b.isi>1?' @'+b.isi+' '+esc(b.satuan):'')+')':''}</option>`).join('')}</select></label><label>Jumlah (kemasan)<input id=eq type=number step=any min=0></label><label>Total harga<input id=et type=number min=0></label></div><div class=mut id=ep style="margin:6px 0"></div><p class=mut>Total qty stok bertambah otomatis, harga kemasan diperbarui.</p>`:'<p class=mut>Tambahkan bahan dulu di menu Stok.</p>'):`<div class=row><label>Keterangan<input id=ek maxlength=80 placeholder="Mis. listrik bulan ini"></label><label>Jumlah<input id=et type=number min=0></label></div>`}
-<div class=row style="margin-top:8px"><button class=btn data-a=esave>Simpan pengeluaran</button></div></div>
+$('#main').innerHTML=`<div class=bar><h2>Pengeluaran</h2><button class="btn g" data-a=exp data-k=keluar>Ekspor</button></div><div class=card><div class=row><label>Kategori<select data-e=kat>${cats.map(c=>`<option ${c==S.exp.kat?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label>Jenis transaksi<select id=em><option>Tunai</option><option ${S.exp.m=='QRIS'?'selected':''}>QRIS</option></select></label></div>
+${bb?bkForm():`<div class=row><label>Keterangan<input id=ek maxlength=80 placeholder="Mis. listrik bulan ini"></label><label>Jumlah<input id=et type=number min=0></label></div>`}
+${bb?'':'<div class=row style="margin-top:8px"><button class=btn data-a=esave>Simpan pengeluaran</button></div>'}</div>
 ${sortBar('exp')}<div class=card><div class=tw><table><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Jenis</th><th class=num>Jumlah</th><th></th></tr>${L.map(x=>`<tr><td>${esc(fd(x.tgl,1))}</td><td>${esc(x.kat)}${x.jenis=='loss'?' <span class=badge>Loss</span>':''}</td><td>${esc(x.ket)}</td><td>${x.jenis=='loss'?'-':esc(x.metode||'Tunai')}</td><td class=num>${rp(x.jumlah)}</td><td class=ac>${adm()?`<button class="btn g" data-a=ktgl data-id=${x.id}>Tanggal</button> `:''}${x.jenis=='loss'?'':`<button class="btn g" data-a=edel data-id=${x.id}>Hapus</button>`}</td></tr>`).join('')||'<tr><td class=mut>Belum ada pengeluaran</td></tr>'}</table></div></div>`;expPrev()}
 function expPrev(){const e=$('#ep'),sel=$('#eb');if(!e||!sel)return;const b=S.d.Bahan.find(x=>x.id==sel.value);if(!b){e.textContent='';return}
 const is=+b.isi||1,q=+$('#eq').value||0,k=esc(b.kemasan||'kemasan'),su=esc(b.satuan);
@@ -948,6 +948,60 @@ const chips=[['58','Struk 58 mm'],['80','Struk 80 mm'],['dapur','Tiket Dapur'],[
 e.innerHTML=`<div class="bar2 np" style="padding:0 0 10px">${chips.map(([k,l])=>`<button class="chip ${w==k?'on':''}" data-a=spw data-w=${k}>${l}</button>`).join('')}</div>`+(w=='dapur'||w=='bar'?ticketHtml(spT,w,{...c,lebar:+c.lebar==58?58:80}):strukBody(spT,{paid:50000},{...c,lebar:w}))}
 A.spw=d=>{S.spw=d.w;drawSp()};
 
+/* ====================== v16: belanja bahan baku banyak item + pemindai struk ====================== */
+const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function bkMatch(n,hint){const q=nrm(n),h=nrm(hint);let best=null,bs=0;
+S.d.Bahan.forEach(b=>{const t=nrm(b.nama);let sc=0;
+if(h&&t==h)sc=1;else if(t&&t==q)sc=.95;else if(t&&q&&(t.includes(q)||q.includes(t)))sc=.8;
+else{const A=t.split(' ').filter(Boolean),Q=q.split(' ').filter(Boolean),hit=Q.filter(w=>A.some(a=>a==w||(a.length>3&&w.length>3&&(a.startsWith(w)||w.startsWith(a))))).length;sc=Q.length&&A.length?hit/Math.max(Q.length,A.length)*.9:0}
+if(sc>bs){bs=sc;best=b}});return bs>=.5?best.id:''}
+const bk0=()=>({rows:[{b:'',q:'',t:'',n:'',s:''}],toko:'',tgl:'',stot:0});
+const bkRow=(x,i)=>{const b=S.d.Bahan.find(z=>z.id==x.b);
+return `<div class="bkr${x.n&&!x.b?' warn':''}" id=bkr${i}>${x.n?`<div class=mut style="margin-bottom:6px">Struk: <b>${esc(x.n)}</b>${x.s?' &#183; '+esc(x.s):''}</div>`:''}<div class=bkg><select data-bk=b data-i=${i}><option value="">Pilih bahan</option>${bahanSel(x.b)}</select><input type=number min=0 step=any inputmode=decimal data-bk=q data-i=${i} value="${esc(x.q)}" placeholder="Jml ${b?esc(b.kemasan||'kemasan'):'kemasan'}"><input type=number min=0 inputmode=numeric data-bk=t data-i=${i} value="${esc(x.t)}" placeholder="Total Rp"><button class="btn g sm" data-a=bkdel data-i=${i} title="Hapus baris">&#10005;</button></div><div class=mut id=bkp${i} style="margin-top:6px"></div></div>`};
+function bkForm(){if(!S.bk)S.bk=bk0();const B=S.bk,k=S.kinfo;if(!S.kinfo&&!S.kreq){S.kreq=1;rpc('keyinfo',{},S.pin).then(r=>{S.kinfo=r;const e=$('#bkscn');if(e)e.innerHTML=bkScn()}).catch(()=>{S.kreq=0})}
+if(!S.d.Bahan.length)return '<p class=mut>Tambahkan bahan baku dulu di menu Stok.</p>';
+return `<div id=bkscn>${bkScn()}</div><div id=bkl>${B.rows.map(bkRow).join('')}</div><div class=row style="padding:0"><button class="btn g sm" data-a=bkadd>+ Tambah baris</button></div>
+<div class=row style="margin-top:8px"><label>Toko / supplier (opsional)<input data-bk=toko value="${esc(B.toko)}" maxlength=30></label>${adm()?`<label>Tanggal struk (opsional)<input class=dt type=date data-bk=tgl value="${esc(B.tgl)}"></label>`:''}</div>
+<div id=bks style="margin:8px 0"></div><div class=row><button class=btn data-a=bksave>Simpan belanja</button></div>`}
+const bkScn=()=>{const k=S.kinfo,off=k&&!k.on;
+return `<input type=file id=bkcam accept="image/*" capture=environment hidden><input type=file id=bkgal accept="image/*" hidden><div class=row style="padding:0 0 8px;align-items:center"><button class=btn data-a=bkcam>&#128247; Foto struk</button><button class="btn g" data-a=bkgal>&#128444; Dari galeri</button></div><p class=mut style="margin:0 0 10px">${off?(adm()?'Pemindai struk belum aktif. Aktifkan di Akun > Pemindai struk (AI) agar foto struk terbaca otomatis.':'Pemindai struk belum diaktifkan oleh admin. Anda tetap bisa mengisi manual.'):'Foto struk belanja, item terbaca otomatis. Periksa hasilnya sebelum disimpan.'}</p>`};
+function bkPv(x){const b=S.d.Bahan.find(z=>z.id==x.b),q=+x.q,t=+x.t;if(!b||!(q>0))return '';const is=+b.isi||1,hn=t>0?t/q:0,ch=b.harga>0&&hn>0?(hn-b.harga)/b.harga*100:0;
+return `+${rd(q*is,1000)} ${esc(b.satuan)} stok${hn>0?' &#183; '+rp(hn)+' / '+esc(b.kemasan||'kemasan')+(b.harga>0?` <span class="${Math.abs(ch)>40?'neg':''}">(${ch>=0?'+':''}${Math.round(ch)}% dari ${rp(b.harga)})</span>`:''):''}`}
+function bkOut(){const B=S.bk;if(!B)return;B.rows.forEach((x,i)=>{const e=$('#bkp'+i);if(e)e.innerHTML=bkPv(x);const w=$('#bkr'+i);if(w)w.classList.remove('err')});
+const ok=B.rows.filter(x=>x.b&&+x.q>0&&+x.t>0),tot=sumA(ok,x=>+x.t),s=$('#bks');
+if(s)s.innerHTML=`<b>${ok.length}</b> item &#183; total <b>${rp(tot)}</b>`+(B.stot&&Math.abs(B.stot-tot)>100?`<div class=alert style="margin-top:6px">Total di struk ${rp(B.stot)}, jumlah baris ${rp(tot)} (selisih ${rp(Math.abs(B.stot-tot))}). Periksa baris yang kurang atau salah baca.</div>`:'')}
+function bkDraw(){const e=$('#bkl');if(e)e.innerHTML=S.bk.rows.map(bkRow).join('');bkOut()}
+function bkIn(t){const D=t.dataset,k=D.bk,B=S.bk;if(!B)return;if(k=='toko'){B.toko=t.value;return}if(k=='tgl'){B.tgl=t.value;return}const r=B.rows[+D.i];if(!r)return;r[k]=t.value;bkOut()}
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.bk)bkIn(e.target)});
+A.bkadd=()=>{S.bk.rows.push({b:'',q:'',t:'',n:'',s:''});bkDraw()};
+A.bkdel=d=>{S.bk.rows.splice(+d.i,1);if(!S.bk.rows.length)S.bk.rows.push({b:'',q:'',t:'',n:'',s:''});bkDraw()};
+A.bksave=async(d,b)=>{const B=S.bk,f=B.rows.map((x,i)=>[x,i]).filter(([x])=>x.b||+x.q>0||+x.t>0);
+if(!f.length)return toast('Isi minimal satu bahan');
+const bad=f.find(([x])=>!(x.b&&+x.q>0&&+x.t>0));if(bad){const w=$('#bkr'+bad[1]);if(w){w.classList.add('err');if(w.scrollIntoView)w.scrollIntoView({block:'center'})}return toast('Lengkapi baris '+(bad[1]+1)+': pilih bahan, jumlah, dan total harga')}
+b.disabled=true;try{const r=await call('belanjam',{items:f.map(([x])=>({id:x.b,qty:+x.q,total:+x.t})),metode:($('#em')||{}).value||'Tunai',toko:B.toko,tgl:B.tgl});
+S.bk=bk0();S.d.Bahan=null;S.ts.Bahan=0;toast(r.n+' bahan tersimpan, total '+rp(r.total));vExp()}catch(e){b.disabled=false}};
+A.bkcam=()=>{if(S.kinfo&&!S.kinfo.on)return toast(adm()?'Aktifkan pemindai di Akun > Pemindai struk (AI)':'Pemindai struk belum diaktifkan admin');const e=$('#bkcam');if(e)e.click()};
+A.bkgal=()=>{if(S.kinfo&&!S.kinfo.on)return toast(adm()?'Aktifkan pemindai di Akun > Pemindai struk (AI)':'Pemindai struk belum diaktifkan admin');const e=$('#bkgal');if(e)e.click()};
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='bkcam'||t.id=='bkgal'){const f=t.files&&t.files[0];t.value='';bkImg(f)}if(t.id=='em'&&S.exp)S.exp.m=t.value});
+function imgToJpeg(file,max,q){max=max||1600;q=q||.82;return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+let d=c.toDataURL('image/jpeg',q);if(d.length>1500000){d=c.toDataURL('image/jpeg',.6)}ok({data:d.split(',')[1],url:d})};
+im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Gambar tidak dapat dibaca'))};im.src=u})}
+async function bkImg(f){if(!f)return;modal('<h2>Membaca struk...</h2><p class=mut>Foto dikirim ke layanan AI untuk dibaca, biasanya beberapa detik.</p><div id=bkprev style="text-align:center"></div>');
+try{const im=await imgToJpeg(f);const p=$('#bkprev');if(p)p.innerHTML=`<img src="${im.url}" alt="" style="max-width:100%;max-height:40vh;border-radius:12px">`;const r=await call('scan',{img:im.data,mt:'image/jpeg'});closeM();bkApply(r)}
+catch(e){closeM();if(e&&!e.message)toast('Gagal membaca struk');else if(e&&/tidak dapat dibaca/.test(e.message))toast(e.message)}}
+function bkApply(r){if(!S.bk)S.bk=bk0();const B=S.bk,keep=B.rows.filter(x=>x.b||+x.q>0||+x.t>0),add=r.items.map(it=>({b:bkMatch(it.nama,it.cocok),q:String(it.qty),t:String(it.total),n:it.nama,s:it.satuan?it.qty+' '+it.satuan:''}));
+B.rows=keep.concat(add);if(!B.rows.length)B.rows=[{b:'',q:'',t:'',n:'',s:''}];if(r.toko&&!B.toko)B.toko=r.toko;if(r.tanggal&&adm())B.tgl=r.tanggal;B.stot=r.total||0;
+S.exp=S.exp||{kat:'Belanja Bahan Baku'};S.exp.kat='Belanja Bahan Baku';drawExp();const un=add.filter(x=>!x.b).length;
+toast(add.length?add.length+' item terbaca'+(un?', '+un+' perlu dipilih bahannya':'')+'. Periksa lalu simpan.':'Tidak ada item yang terbaca. Coba foto lebih dekat dan terang.')}
+/* ---------- Akun: pengaturan pemindai struk (admin) ---------- */
+const kicHtml=()=>{const k=S.kinfo;if(!k)return '<h3>Pemindai struk (AI)</h3><p class=mut>Memuat...</p>';
+return `<h3>Pemindai struk (AI)</h3><p class=mut>${k.on?'Aktif (API key berakhiran '+esc(k.last4)+'). Terpakai hari ini: '+k.used+' dari '+k.max+'.':'Belum aktif. Masukkan API key Anthropic agar foto struk belanja terbaca otomatis.'}</p><label>API key<input id=kk type=password autocomplete=off placeholder="${k.on?'(tersimpan, isi untuk mengganti)':'sk-ant-...'}"></label><label>Model<select id=km>${k.models.map(m=>`<option ${k.model==m?'selected':''}>${m}</option>`).join('')}</select></label><div class=row style="padding:0"><button class="btn sm" data-a=keysave>Simpan</button>${k.on?'<button class="btn g sm" data-a=keydel>Hapus key</button>':''}</div><p class=mut>Foto struk dikirim ke API Anthropic untuk dibaca, biayanya dibebankan ke akun API Anda per pemakaian. Key hanya disimpan di server Apps Script Anda, tidak dikirim ke perangkat kasir. Hasil bacaan selalu bisa dikoreksi sebelum disimpan.</p>`};
+function loadKinfo(){rpc('keyinfo',{},S.pin).then(r=>{S.kinfo=r;const e=$('#kic');if(e)e.innerHTML=kicHtml()}).catch(()=>{})}
+const scanCard=()=>{if(!adm())return '';setTimeout(loadKinfo,0);return `<div class=card id=kic style="max-width:420px">${kicHtml()}</div>`};
+A.keysave=async(d,b)=>{b.disabled=true;try{S.kinfo=await call('setkey',{key:($('#kk')||{}).value,model:($('#km')||{}).value});toast('Tersimpan');const e=$('#kic');if(e)e.innerHTML=kicHtml()}catch(e){b.disabled=false}};
+A.keydel=()=>ask('Hapus API key pemindai struk?',async()=>{try{S.kinfo=await call('setkey',{clear:1});const e=$('#kic');if(e)e.innerHTML=kicHtml()}catch(e){}});
+
 /* ---------- Menu Struk ---------- */
 const SK=['alamat','telp','footer','logo','showLogo','showKasir','lebar','autoPrint','prW','prX'];
 function vStruk(){S.sd={};SK.forEach(k=>S.sd[k]=S.cfg[k]||'');
@@ -964,7 +1018,7 @@ if(out.length>=45000)return toast('Gambar terlalu rumit, pakai logo yang lebih s
 async function vAkun(){const a=adm(),m=store.get('pm','dark'),t=store.get('pt','crumb');
 $('#main').innerHTML=`<div class=card style="max-width:420px"><h2>${esc(S.u.nama)}</h2><p class=mut>Peran: ${esc(S.u.role)} &#183; Cabang: ${esc(cabName(S.u.cabang))}</p><div class=row><button class=btn data-a=pinform>Ganti PIN</button><button class="btn g" data-a=out>Keluar</button></div></div>
 <div class=card style="max-width:420px"><h3>Tampilan</h3><div class=sw>${TH.map(([k,l,h])=>`<button title="${l}" data-a=theme data-t=${k} class="${t==k?'on':''}" style="background:hsl(${h} 55% 62%)"></button>`).join('')}</div><div class=seg><button class="chip ${m=='light'?'on':''}" data-a=mode data-m=light>&#9728; Terang</button><button class="chip ${m=='dark'?'on':''}" data-a=mode data-m=dark>&#127769; Gelap</button></div></div>
-${devCard()}<div class=card style="max-width:420px"><h3>Pasang di perangkat</h3><p class=mut>${installHint()}</p><div class=row>${S.bip?'<button class=btn data-a=install>Pasang aplikasi</button>':''}<button class=btn data-a=cplink>Salin link aplikasi</button><button class="btn g" data-a=dlurl>Unduh pintasan</button></div></div>
+${devCard()}${scanCard()}<div class=card style="max-width:420px"><h3>Pasang di perangkat</h3><p class=mut>${installHint()}</p><div class=row>${S.bip?'<button class=btn data-a=install>Pasang aplikasi</button>':''}<button class=btn data-a=cplink>Salin link aplikasi</button><button class="btn g" data-a=dlurl>Unduh pintasan</button></div></div>
 ${a?`<div class=card style="max-width:420px"><h3>Pengaturan toko</h3><label>Nama toko<input id=st value="${esc(S.cfg.toko||'')}" maxlength=40></label><label>Kategori pengeluaran (pisahkan dengan koma)<input id=sk value="${esc(S.cfg.katKeluar||'')}"></label><div class=row style="margin-top:10px"><button class=btn data-a=psave>Simpan</button><button class="btn g" data-a=flushsrv>Segarkan data server</button></div></div><div id=cr1 class=sec></div><div id=cr2 class=sec></div><div id=cr3 class=sec></div>`:''}`;
 if(a){await crud('Cabang','Cabang',F.cabang,{into:'#cr1',lock:['pusat']});await crud('Role','Peran & akses menu',F.role,{into:'#cr2',lock:['admin']});await crud('User','Akun pengguna',F.user,{into:'#cr3'})}}
 function installHint(){const u=navigator.userAgent;
