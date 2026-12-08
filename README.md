@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=16` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v16`, `?v=16`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=17` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v17`, `?v=17`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -70,3 +70,6 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=16`
   2. Tempel `Code.gs` baru, di editor Apps Script pilih fungsi **authorize** lalu Run dan izinkan akses koneksi keluar, kemudian deploy versi baru.
   3. Di aplikasi: Akun > Pemindai struk (AI), isi API key, pilih model, Simpan.
 - Key hanya disimpan di Script Properties server, tidak pernah dikirim ke perangkat. Batas 100 struk per hari.
+
+## Catatan versi v17
+- Katalog kasir: gelembung angka di pojok kanan atas tiap produk menunjukkan jumlah di pesanan (varian dijumlah per produk), dengan animasi pop dan efek +1 saat produk ditambahkan.

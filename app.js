@@ -154,9 +154,16 @@ A.cab=d=>{S.cab=d.c;S.view()};
 async function vKasir(){if(S.d.Produk)drawKasir();else $('#main').innerHTML=SKEL;
 if(!S.custs&&S.u.menu.includes('kasir'))rpc('custs',{},S.pin).then(r=>{S.custs=r}).catch(()=>{S.custs=[]});
 const p=await call('list','Produk'),ch=JSON.stringify(p)!=JSON.stringify(S.d.Produk);S.d.Produk=p;if(S.view===vKasir&&(ch||!$('#sq')))drawKasir()}
+const pq=pid=>S.cart.reduce((n,i)=>i.pid==pid?n+i.qty:n,0);
+const qbHtml=pid=>{const n=pq(pid);return `<i class=qb${n?'':' hidden'}>${n||''}</i>`};
+function syncBadges(pop){const g=$('#grid');if(!g)return;
+g.querySelectorAll('.tile').forEach(t=>{const id=t.dataset.id,n=pq(id);let b=t.querySelector('.qb');if(!b){b=document.createElement('i');b.className='qb';t.appendChild(b)}
+b.textContent=n?String(n):'';b.hidden=!n;
+if(pop&&id==pop&&n){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const f=document.createElement('i');f.className='qp';f.textContent='+1';t.appendChild(f);setTimeout(()=>f.remove(),800)}});
+const fb=$('#fab');if(pop&&fb&&!fb.hidden){fb.classList.remove('pop');void fb.offsetWidth;fb.classList.add('pop')}}
 function gridHtml(){const q=S.q.toLowerCase();
 return S.d.Produk.filter(p=>(S.cat=='Semua'||p.kategori==S.cat)&&String(p.nama).toLowerCase().includes(q)).map(p=>{const v=J(p.varian,[]),st=p.vs&&p.vs['']!==undefined?`<br><span class="${p.vs['']<=0?'neg':''}">Stok ${rd(p.vs[''],100)}</span>`:'';
-return `<button class=tile data-a=pick data-id=${p.id}>${promoFor(p.id)?'<i class=pbg>PROMO</i>':''}${S.foto[p.id]?`<img src="${esc(S.foto[p.id])}" alt="">`:''}<b>${esc(p.nama)}</b><span>${v.length?v.length+' varian':esc(p.kategori||'')}${st}</span><em>${rp(p.harga)}</em></button>`}).join('')||'<p class=mut>Belum ada produk. Tambahkan di menu Produk.</p>'}
+return `<button class=tile data-a=pick data-id=${p.id}>${promoFor(p.id)?'<i class=pbg>PROMO</i>':''}${qbHtml(p.id)}${S.foto[p.id]?`<img src="${esc(S.foto[p.id])}" alt="">`:''}<b>${esc(p.nama)}</b><span>${v.length?v.length+' varian':esc(p.kategori||'')}${st}</span><em>${rp(p.harga)}</em></button>`}).join('')||'<p class=mut>Belum ada produk. Tambahkan di menu Produk.</p>'}
 function drawKasir(){const P=S.d.Produk,cats=['Semua',...new Set(P.map(p=>p.kategori).filter(Boolean))];
 if(!cats.includes(S.cat))S.cat='Semua';
 $('#main').innerHTML=`<div class=pos><section><div class=row style="padding-top:0;flex-wrap:nowrap;align-items:center"><div class=srch><span class=si>&#128269;</span><input id=sq placeholder="Cari produk" value="${esc(S.q)}"></div><button class=chip data-a=hist>&#128344; Riwayat</button></div><div class="row catrow">${cats.map(c=>`<button class="chip ${S.cat==c?'on':''}" data-a=cat data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
@@ -171,7 +178,7 @@ if(!v.length)return addCart(p);
 modal(`<h2>${esc(p.nama)}</h2><p class=mut>Pilih varian</p>${v.map((x,i)=>`<button class="btn g big" style="margin-bottom:8px;display:flex;justify-content:space-between" data-a=pickv data-id=${p.id} data-i=${i}><span>${esc(x.n)}${p.vs&&p.vs[x.n]!==undefined?` <span class="mut ${p.vs[x.n]<=0?'neg':''}">&#183; stok ${rd(p.vs[x.n],100)}</span>`:''}</span><span>${rp(+p.harga+ +x.p)}</span></button>`).join('')}<button class="btn g big" data-a=x>Batal</button>`)};
 A.pickv=d=>{const p=S.d.Produk.find(x=>x.id==d.id);addCart(p,J(p.varian,[])[d.i]);closeM()};
 function addCart(p,v){const k=p.id+'|'+(v?v.n:''),c=S.cart.find(x=>x.k==k);
-c?c.qty++:S.cart.push({k,pid:p.id,nama:p.nama,varian:v?v.n:'',harga:+p.harga+(v?+v.p:0),qty:1});cartDraw();warnStok(p,v)}
+c?c.qty++:S.cart.push({k,pid:p.id,nama:p.nama,varian:v?v.n:'',harga:+p.harga+(v?+v.p:0),qty:1});S.popId=p.id;cartDraw();warnStok(p,v)}
 function warnStok(p,v){const t=p.tr&&p.tr[v?v.n:''];if(!t||!(t.g>0))return;let use=0;S.cart.forEach(i=>{const P=S.d.Produk.find(x=>x.id==i.pid),e=P&&P.tr&&P.tr[i.varian];if(e&&e.r==t.r)use+=e.g*i.qty});if(use>t.s)toast('Stok '+p.nama+(v?' '+v.n:'')+' tinggal '+rd(Math.max(0,t.s/t.g),100)+' pcs (stok digabung satu resep)')}
 A.qty=d=>{const c=S.cart.find(x=>x.k==d.k);if(!c)return;c.qty+=+d.s;if(c.qty<=0)S.cart=S.cart.filter(x=>x!=c);cartDraw()};
 function calc(){const a=S.adj,sub=S.cart.reduce((s,i)=>s+i.harga*i.qty,0),pr=promoJs(S.cart,S.edit?(a.tgl?String(a.tgl).replace('T',' '):S.editTgl?String(S.editTgl):null):null),pd=Math.min(sub,pr.total),base=sub-pd,
@@ -190,7 +197,7 @@ A.reset=()=>{const go=()=>{S.cart=[];S.adj=blank();S.edit=null;cartDraw()};if(S.
 A.editx=()=>{S.edit=null;S.cart=[];S.adj=blank();cartDraw()};
 function totDraw(){const c=calc(),a=S.adj;
 $('#tot').innerHTML=`<div><span>Subtotal</span><span>${rp(c.sub)}</span></div>${c.pl.map(x=>`<div><span>&#127991; ${esc(x.n)}</span><span>-${rp(x.v)}</span></div>`).join('')}${c.d?`<div><span>Diskon</span><span>-${rp(c.d)}</span></div>`:''}${c.c?`<div><span>${esc(a.cl||'Biaya tambahan')}</span><span>${rp(c.c)}</span></div>`:''}<div class=gt><span>Total</span><span>${rp(c.total)}</span></div>${a.m=='Tunai'&&a.paid?`<div><span>Kembalian</span><span class="${a.paid<c.total?'neg':''}">${rp(a.paid-c.total)}</span></div>`:''}`;
-const f=$('#fab'),n=S.cart.reduce((s,i)=>s+i.qty,0);if(f){f.hidden=!n;f.innerHTML=`<span>&#128722; ${n} item</span><span>${rp(c.total)} &rsaquo;</span>`}}
+const f=$('#fab'),n=S.cart.reduce((s,i)=>s+i.qty,0);if(f){f.hidden=!n;f.innerHTML=`<span>&#128722; ${n} item</span><span>${rp(c.total)} &rsaquo;</span>`}syncBadges(S.popId);S.popId=null}
 A.pay=async(d,b)=>{const c=calc(),a={...S.adj};if(!S.cart.length)return;
 if(a.m=='Tunai'&&a.paid&&a.paid<c.total)return toast('Uang diterima kurang');
 b.disabled=true;
