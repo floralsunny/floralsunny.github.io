@@ -403,4 +403,6 @@ label.ck>span{flex:1;min-width:0}
 .fab.pop{animation:fabpop .32s ease-out}
 @keyframes fabpop{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.qb.pop,.qp,.fab.pop{animation:none}}
-
+.rk.off{opacity:.65}.rk .badge{margin-left:2px}
+.rdc{border-left:4px solid var(--line2)}
+textarea{width:100%;font-family:inherit}

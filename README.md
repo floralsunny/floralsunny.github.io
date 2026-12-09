@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=17` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v17`, `?v=17`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=19` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v19`, `?v=19`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -73,3 +73,18 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=17`
 
 ## Catatan versi v17
 - Katalog kasir: gelembung angka di pojok kanan atas tiap produk menunjukkan jumlah di pesanan (varian dijumlah per produk), dengan animasi pop dan efek +1 saat produk ditambahkan.
+
+## Catatan versi v18: Rekening
+- Menu baru **Rekening** (beri akses di Akun > Peran): daftar rekening tunai / bank / e-wallet, saldo per rekening, tambah / ubah / nonaktifkan / hapus, **Transfer** antar rekening, **Atur saldo** (rekonsiliasi), **Mutasi** dengan saldo berjalan.
+- Dua rekening dibuat otomatis: **Kas Tunai** dan **QRIS**. Riwayat lama tetap di dua rekening itu, saldo tidak berubah.
+- Pembayaran Tunai di kasir masuk ke *kas tunai utama*, pembayaran QRIS masuk ke *rekening tujuan QRIS* (bisa diganti ke rekening bank).
+- **MDR QRIS** diisi per rekening tujuan (default 0%). Bila lebih dari 0%, tiap penjualan QRIS otomatis mencatat biaya "MDR QRIS".
+- Pengeluaran, Pemasukan, Hutang & piutang, dan Kas punya pilihan rekening. Transfer tidak masuk Laba Rugi; selisih saldo dan biaya bank dicatat sebagai biaya.
+- **Deploy ulang Code.gs** (versi baru). Kolom `rek` dan sheet Rekening dibuat otomatis.
+
+## Catatan versi v19
+- **Perbaikan penting:** beberapa tombol saling menimpa karena nama handler sama (hapus produksi memicu hapus promo; tombol Resep bentrok dengan Rekening; hapus produk di Resep bentrok dengan hapus pemasukan). Semua dipisah, dan ada pemeriksaan otomatis agar tidak terulang.
+- **Arsip produk:** tombol Arsipkan / Aktifkan di menu Produk (filter Aktif / Arsip / Semua). Produk arsip tidak tampil di kasir dan tidak bisa dijual, riwayat dan resep tetap utuh.
+- **Opname produk jadi:** tab baru di menu Opname, plus tombol Edit stok di daftar Produk. Selisih dicatat sebagai Material Loss.
+- **R&D resep:** menu baru R&D (beri akses di Akun > Peran). Uji coba produksi mengurangi stok bahan, tercatat di riwayat produksi (tanda R&D) dan sebagai Biaya R&D, tanpa menambah stok produk. Tombol Gunakan resep membuat Resep master.
+- Deploy ulang Code.gs (versi baru). Kolom `arsip`, `rnd` dan sheet `Rnd` dibuat otomatis.
