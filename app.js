@@ -39,11 +39,12 @@ const kasAll=()=>(S.d.Kas||[]).concat(S.d.KasL||[]);
 let toastT;
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2800)}
 const POS_API=window.POS_API||'';
-const rpc=(f,a,pin)=>{
+const tmr=(f,srv,tot)=>{if(f=='ping')return;const L=S.tm=S.tm||[];L.unshift({f,s:srv,t:tot});if(L.length>10)L.length=10};
+const rpc=(f,a,pin)=>{const t0=Date.now();
 if(!POS_API&&typeof google!=='undefined'&&google.script&&google.script.run)return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(f,a,pin));
 const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);
 return fetch(POS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f,a,pin}),redirect:'follow',signal:ac.signal})
-.then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error((j&&j.e)||'Gagal');return j.r})
+.then(r=>r.json()).then(j=>{tmr(f,j&&j.ms,Date.now()-t0);if(!j||!j.ok)throw new Error((j&&j.e)||'Gagal');return j.r})
 .catch(e=>{throw e&&e.name=='AbortError'?new Error('Server tidak merespons, coba lagi'):(e instanceof TypeError?new Error('Tidak ada koneksi ke server'):e)})
 .finally(()=>clearTimeout(to))};
 const call=(f,a)=>rpc(f,a,S.pin).then(r=>{if(WR.includes(f))stale();return r}).catch(e=>{toast(String(e&&e.message||e).replace(/^Error: /,''));throw e});
@@ -119,7 +120,7 @@ function loginView(){$('#main').innerHTML='<div class="card lg"><div class=lgo>'
 function loginOk(r){S.u=r.u;S.cfg=r.cfg||{};S.d.Cabang=r.Cabang||[];S.d.Produk=r.Produk||[];S.url=POS_API?(location.origin+location.pathname):(r.url||'');
 hydrate();ckLoad();S.ts={};const t0=Date.now();['Cabang','Produk'].forEach(k=>S.ts[k]=t0);Object.keys(r.d||{}).forEach(k=>{S.d[k]=r.d[k];S.ts[k]=t0});persist();
 if(r.tk){store.set('tk',r.tk);if(store.get('tk','')==r.tk)S.pin='tk:'+r.tk;else toast('Penyimpanan perangkat tidak tersedia, login tidak disimpan')}
-S.custs=null;boot();loadFoto();setTimeout(prefetch,900);setTimeout(qTick,3000)}
+S.custs=null;boot();loadFoto();setTimeout(prefetch,900);setTimeout(qTick,3000);keepWarm()}
 async function prefetch(){if(!S.u)return;const m=S.u.menu,r=preset('month'),uid=S.u.id;
 const run=async(k,f)=>{if(!S.u||S.u.id!=uid)return;const c=S.ck[k];if(c&&Date.now()-c.t<20000)return;try{const v=await f();S.ck[k]={t:Date.now(),v};ckSave()}catch(e){}};
 if(m.includes('dash'))await run('dash|'+r.from+r.to+S.cab,()=>rpc('dash',{...r,cabang:S.cab},S.pin));
@@ -199,12 +200,12 @@ $('#tot').innerHTML=`<div><span>Subtotal</span><span>${rp(c.sub)}</span></div>${
 const f=$('#fab'),n=S.cart.reduce((s,i)=>s+i.qty,0);if(f){f.hidden=!n;f.innerHTML=`<span>&#128722; ${n} item</span><span>${rp(c.total)} &rsaquo;</span>`}syncBadges(S.popId);S.popId=null}
 A.pay=async(d,b)=>{const c=calc(),a={...S.adj};if(!S.cart.length)return;
 if(a.m=='Tunai'&&a.paid&&a.paid<c.total)return toast('Uang diterima kurang');
-b.disabled=true;
+b.disabled=true;const bl=b.textContent;b.textContent='Menyimpan...';
 try{const t=await call('checkout',{items:S.cart.map(i=>({pid:i.pid,nama:i.nama,varian:i.varian,qty:i.qty})),dt:a.dt,dv:a.dv,ct:a.ct,cv:a.cv,cl:a.cl,cust:a.cust,tipe:a.tipe,meja:a.meja,cat:a.cat,bayar:a.m=='Tunai'?a.paid:0,metode:a.m,editId:S.edit,tgl:S.edit&&adm()?a.tgl:''});
-struk(t,a);autoPrint(t,a);S.cart=[];S.adj=blank();S.edit=null;S.adjOpen=false;document.body.classList.remove('cartopen');cartDraw();if(t.warn&&t.warn.length)toast('Stok kurang: '+t.warn.join(', '));call('list','Produk').then(p=>{S.d.Produk=p;const g=$('#grid');if(g)g.innerHTML=gridHtml()})}catch(e){b.disabled=false}};
+struk(t,a);autoPrint(t,a);S.cart=[];S.adj=blank();S.edit=null;S.adjOpen=false;document.body.classList.remove('cartopen');cartDraw();if(t.warn&&t.warn.length)toast('Stok kurang: '+t.warn.join(', '));if(S.d.Produk.some(p=>p.trk))call('list','Produk').then(p=>{S.d.Produk=p;const g=$('#grid');if(g)g.innerHTML=gridHtml()})}catch(e){b.disabled=false;b.textContent=bl}};
 /* ---------- Struk (tampilan & cetak) ---------- */
 function prDim(c){c=c||{};const w=(+c.lebar)==58,W=+c.prW>0?+c.prW:(w?44:66),X=String(c.prX||'')!==''&&!isNaN(+c.prX)?+c.prX:1;return{W,X}}
-function strukBody(t,a,c){c=c||S.cfg||{};const w58=(+c.lebar)==58,pr=(l,v)=>`<div class=r style="padding:1px 0"><span>${l}</span>${v?`<span>${v}</span>`:''}</div>`,td='padding:0;border:0;vertical-align:top;font-size:inherit;',ki=[['Transaksi',esc(t.id)],['Tanggal',esc(fd(t.tgl,1))]];if(t.antri)ki.push(['Antrian','#'+pad3(t.antri)]);
+function strukBody(t,a,c){c=c||S.cfg||{};const w58=(+c.lebar)==58,pr=(l,v)=>`<div class=r style="padding:1px 0"><span>${l}</span>${v?`<span>${v}</span>`:''}</div>`,td='padding:0;border:0;vertical-align:top;font-size:inherit;',ki=[['Transaksi',esc(t.id)],['Tanggal',esc(fd(t.tgl,1))]];
 if(c.showKasir!='0')ki.push(['Kasir',esc(t.kasir)]);if(t.cust)ki.push(['Pemesan',esc(t.cust)]);if(t.tipe)ki.push(['Tipe',esc(t.tipe)+(t.meja?' / Meja '+esc(t.meja):'')]);
 return `<div class="struk pr ${w58?'w58':'w80'}" style="width:${prDim(c).W}mm;max-width:100%;margin:0 auto">${c.logo&&c.showLogo!='0'?`<img class=lg src="${esc(c.logo)}">`:''}<div style="text-align:center"><b>${esc(c.toko||'POS TOKO')}</b>${c.alamat?'<br>'+esc(c.alamat):''}${c.telp?'<br>'+esc(c.telp):''}</div><div style="height:10px"></div>
 <table style="width:100%;border-collapse:collapse">${ki.map(k=>`<tr><td style="${td}white-space:nowrap;width:1%">${k[0]}</td><td style="${td}width:1%;padding:0 4px">:</td><td style="${td}overflow-wrap:anywhere">${k[1]}</td></tr>`).join('')}</table><hr>
@@ -677,7 +678,7 @@ out(){return new Uint8Array(this.b)}}
 const prCols=()=>{const c=+store.get('pr_cols',0);return c>=24?c:((+S.cfg.lebar)==58?32:48)};
 function escStruk(t,a,c){c=c||S.cfg||{};const e=new EP(prCols()),pm=pj(t.promo),ps=sumA(pm,x=>x.v),dm=Math.max(0,(+t.diskon||0)-ps);
 e.al(1).bd(1).sz(1,2).wr(c.toko||'POS TOKO').sz(1,1).bd(0);if(c.alamat)e.wr(c.alamat);if(c.telp)e.line(c.telp);e.al(0).hr();
-const ki=[['Transaksi',t.id],['Tanggal',fd(t.tgl,1)]];if(t.antri)ki.push(['Antrian','#'+pad3(t.antri)]);if(c.showKasir!='0')ki.push(['Kasir',t.kasir]);if(t.cust)ki.push(['Pemesan',t.cust]);if(t.tipe)ki.push(['Tipe',t.tipe+(t.meja?' / Meja '+t.meja:'')]);
+const ki=[['Transaksi',t.id],['Tanggal',fd(t.tgl,1)]];if(c.showKasir!='0')ki.push(['Kasir',t.kasir]);if(t.cust)ki.push(['Pemesan',t.cust]);if(t.tipe)ki.push(['Tipe',t.tipe+(t.meja?' / Meja '+t.meja:'')]);
 const kw=Math.max(...ki.map(k=>k[0].length));ki.forEach(k=>{const hd=k[0]+' '.repeat(kw-k[0].length)+' : ';wrapT(k[1],Math.max(8,e.c-hd.length)).forEach((x,i)=>e.line((i?' '.repeat(hd.length):hd)+x))});e.hr();
 t.items.forEach(i=>{e.wr(i.nama+(i.varian?' ('+i.varian+')':''));e.lr('  '+i.qty+' x '+rp(i.harga),rp(i.qty*i.harga))});e.hr();
 e.lr('Subtotal',rp(t.subtotal));pm.forEach(x=>e.lr('Promo '+x.n,'-'+rp(x.v)));if(dm)e.lr('Diskon','-'+rp(dm));if(t.charge)e.lr((a&&a.cl)||t.cl||'Biaya tambahan',rp(t.charge));
@@ -748,7 +749,9 @@ const nd=k=>store.get('pr_nd_'+k,'')!=dk&&store.set('pr_nd_'+k,dk)===undefined;
 if(r.low&&r.low.length&&nOn()&&nd('low'))notify('Stok bahan menipis',r.low.slice(0,6).join(', '),'low');
 if(r.due&&(r.due.piutang||r.due.hutang)&&nOn()&&nd('due'))notify('Jatuh tempo hari ini',(r.due.piutang?r.due.piutang+' piutang ':'')+(r.due.hutang?r.due.hutang+' hutang':''),'due');
 if(S.page=='antrian'&&S.view===vAntri)drawAntri()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.u)qTick()});
+let _kw;const wake=()=>{if(S.u&&!document.hidden&&navigator.onLine&&S.u.menu.includes('kasir'))rpc('ping',{},S.pin).catch(()=>{})};
+const keepWarm=()=>{clearInterval(_kw);_kw=setInterval(wake,180000);wake()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.u){qTick();wake()}});
 /* ---------- Ekspor Excel untuk semua menu (dibuat di browser) ---------- */
 const ckv=p=>{const ks=Object.keys(S.ck).filter(k=>k.indexOf(p)==0);return ks.length?(S.ck[S.cur&&S.cur.indexOf(p)==0?S.cur:ks[0]]||{}).v:null};
 const xd=s=>fd(s,1);
@@ -1161,6 +1164,9 @@ XL.rnd=()=>{const bm=bmap(),rows=[];(S.d.Rnd||[]).forEach(x=>{const r=rdRec(x),c
 return[{name:'Resep R&D',head:['Nama','Tanggal','Biaya bahan','Gramasi adonan','Adonan akhir','Pcs','Gramasi/pcs','HPP/pcs','Harga rencana','Catatan'],rows},{name:'Bahan R&D',head:['Resep','Bahan','Jumlah','Satuan','Biaya'],rows:(S.d.Rnd||[]).flatMap(x=>J(x.bahan,[]).map(l=>{const b=bm[l.b];return[x.nama,b?b.nama:'?',l.q,b?b.satuan:'',b?Math.round(l.q*cps(b)):0]}))}]};
 XM.add('rnd');
 
+const NMF={checkout:'Bayar / simpan order',login:'Masuk',init:'Muat data',orders:'Riwayat order',list:'Muat daftar',multi:'Muat beberapa daftar',dash:'Dashboard',lr:'Laba rugi',save:'Simpan data',del:'Hapus data',qpoll:'Antrian',custs:'Daftar pelanggan',scan:'Baca struk',belanjam:'Belanja bahan'};
+function spdCard(){const L=S.tm||[],sec=v=>v==null?'-':(v/1000).toFixed(1)+' dtk';
+return `<div class=card style="max-width:420px"><h3>Kecepatan aplikasi</h3><p class=mut>Waktu respons permintaan terakhir di perangkat ini. Kolom Server adalah waktu kerja server, selisihnya dengan Total adalah jaringan dan start server.</p>${L.length?`<div class=tw><table><tr><th>Perintah</th><th class=num>Server</th><th class=num>Total</th></tr>${L.map(x=>`<tr><td>${esc(NMF[x.f]||x.f)}</td><td class=num>${sec(x.s)}</td><td class="num ${x.t>4000?'neg':''}">${sec(x.t)}</td></tr>`).join('')}</table></div>`:'<p class=mut>Belum ada data. Lakukan beberapa transaksi lalu buka lagi halaman ini.</p>'}</div>`}
 /* ---------- Menu Struk ---------- */
 const SK=['alamat','telp','footer','logo','showLogo','showKasir','lebar','autoPrint','prW','prX'];
 function vStruk(){S.sd={};SK.forEach(k=>S.sd[k]=S.cfg[k]||'');
@@ -1177,7 +1183,7 @@ if(out.length>=45000)return toast('Gambar terlalu rumit, pakai logo yang lebih s
 async function vAkun(){const a=adm(),m=store.get('pm','dark'),t=store.get('pt','crumb');
 $('#main').innerHTML=`<div class=card style="max-width:420px"><h2>${esc(S.u.nama)}</h2><p class=mut>Peran: ${esc(S.u.role)} &#183; Cabang: ${esc(cabName(S.u.cabang))}</p><div class=row><button class=btn data-a=pinform>Ganti PIN</button><button class="btn g" data-a=out>Keluar</button></div></div>
 <div class=card style="max-width:420px"><h3>Tampilan</h3><div class=sw>${TH.map(([k,l,h])=>`<button title="${l}" data-a=theme data-t=${k} class="${t==k?'on':''}" style="background:hsl(${h} 55% 62%)"></button>`).join('')}</div><div class=seg><button class="chip ${m=='light'?'on':''}" data-a=mode data-m=light>&#9728; Terang</button><button class="chip ${m=='dark'?'on':''}" data-a=mode data-m=dark>&#127769; Gelap</button></div></div>
-${devCard()}${scanCard()}<div class=card style="max-width:420px"><h3>Pasang di perangkat</h3><p class=mut>${installHint()}</p><div class=row>${S.bip?'<button class=btn data-a=install>Pasang aplikasi</button>':''}<button class=btn data-a=cplink>Salin link aplikasi</button><button class="btn g" data-a=dlurl>Unduh pintasan</button></div></div>
+${devCard()}${spdCard()}${scanCard()}<div class=card style="max-width:420px"><h3>Pasang di perangkat</h3><p class=mut>${installHint()}</p><div class=row>${S.bip?'<button class=btn data-a=install>Pasang aplikasi</button>':''}<button class=btn data-a=cplink>Salin link aplikasi</button><button class="btn g" data-a=dlurl>Unduh pintasan</button></div></div>
 ${a?`<div class=card style="max-width:420px"><h3>Pengaturan toko</h3><label>Nama toko<input id=st value="${esc(S.cfg.toko||'')}" maxlength=40></label><label>Kategori pengeluaran (pisahkan dengan koma)<input id=sk value="${esc(S.cfg.katKeluar||'')}"></label><div class=row style="margin-top:10px"><button class=btn data-a=psave>Simpan</button><button class="btn g" data-a=flushsrv>Segarkan data server</button></div></div><div id=cr1 class=sec></div><div id=cr2 class=sec></div><div id=cr3 class=sec></div>`:''}`;
 if(a){await crud('Cabang','Cabang',F.cabang,{into:'#cr1',lock:['pusat']});await crud('Role','Peran & akses menu',F.role,{into:'#cr2',lock:['admin']});await crud('User','Akun pengguna',F.user,{into:'#cr3'})}}
 function installHint(){const u=navigator.userAgent;

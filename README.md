@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=19` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v19`, `?v=19`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=20` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v20`, `?v=20`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -88,3 +88,8 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=19`
 - **Opname produk jadi:** tab baru di menu Opname, plus tombol Edit stok di daftar Produk. Selisih dicatat sebagai Material Loss.
 - **R&D resep:** menu baru R&D (beri akses di Akun > Peran). Uji coba produksi mengurangi stok bahan, tercatat di riwayat produksi (tanda R&D) dan sebagai Biaya R&D, tanpa menambah stok produk. Tombol Gunakan resep membuat Resep master.
 - Deploy ulang Code.gs (versi baru). Kolom `arsip`, `rnd` dan sheet `Rnd` dibuat otomatis.
+
+## Catatan versi v20
+- Struk utama tidak lagi menampilkan nomor antrian (hanya tiket Dapur / Bar dan menu Antrian).
+- **Kecepatan kasir:** simpan order lebih ringan (tanpa memindai seluruh kolom ID, katalog dari cache, nomor transaksi + antrian dalam satu tulis, cache dibersihkan sekali per order, sheet dibuka sekali). Keep-warm tiap 3 menit saat aplikasi kasir terbuka. Tombol Bayar menampilkan "Menyimpan...". Kartu **Kecepatan aplikasi** di Akun menampilkan waktu server vs total.
+- Deploy ulang Code.gs (versi baru).
