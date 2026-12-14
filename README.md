@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=20` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v20`, `?v=20`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=21` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v21`, `?v=21`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -93,3 +93,10 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=20`
 - Struk utama tidak lagi menampilkan nomor antrian (hanya tiket Dapur / Bar dan menu Antrian).
 - **Kecepatan kasir:** simpan order lebih ringan (tanpa memindai seluruh kolom ID, katalog dari cache, nomor transaksi + antrian dalam satu tulis, cache dibersihkan sekali per order, sheet dibuka sekali). Keep-warm tiap 3 menit saat aplikasi kasir terbuka. Tombol Bayar menampilkan "Menyimpan...". Kartu **Kecepatan aplikasi** di Akun menampilkan waktu server vs total.
 - Deploy ulang Code.gs (versi baru).
+
+## Catatan versi v21: opsi & add-on, fitur dapat dimatikan
+- **Opsi & Add-on menu** (menu baru, nonaktif bawaan): pilihan saat memesan, mis. *Tanpa stiker (white label)*: stok stiker tidak dikurangi dan biayanya keluar dari HPP. Add-on (extra topping) bisa menambah harga dan memakai stok bahan. Template Label / Topping / Level gula tersedia.
+- **Akun > Fitur & modul** (admin): saklar untuk Opsi & add-on, Antrian, Promo, Pelanggan, Jadwal produksi, R&D, HPP Maker, dan Hutang & piutang. Yang dimatikan hilang dari menu semua pengguna (termasuk admin) dan tidak dimuat.
+- Menu dikelompokkan (Penjualan, Produksi & stok, Keuangan, Sistem) di sidebar desktop dan di lembar Menu HP.
+- Stiker harus berupa **bahan khusus varian** di Resep agar stoknya hanya berkurang saat terjual. Pemakaian stok di opsi dihitung server saat bayar.
+- Deploy ulang Code.gs (versi baru). Sheet Opsi dibuat otomatis.
