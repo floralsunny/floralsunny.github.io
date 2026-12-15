@@ -27,7 +27,7 @@ Buka `config.js`, ganti isinya dengan URL tadi:
 - Desktop (Chrome/Edge): ikon instal di address bar.
 
 ## 5. Memperbarui aplikasi
-Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=21` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v21`, `?v=21`).
+Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=22` pada `index.html`, `VERSI` dan daftar `SHELL` di `service-worker.js` (mis. `pos-v22`, `?v=22`).
 
 ## Catatan penting
 - Panggilan data memakai `fetch` POST bertipe `text/plain` (tanpa preflight CORS), sehingga tidak perlu pengaturan CORS khusus.
@@ -100,3 +100,9 @@ Jika `app.js` / `style.css` berubah, naikkan angka versi di tiga tempat: `?v=21`
 - Menu dikelompokkan (Penjualan, Produksi & stok, Keuangan, Sistem) di sidebar desktop dan di lembar Menu HP.
 - Stiker harus berupa **bahan khusus varian** di Resep agar stoknya hanya berkurang saat terjual. Pemakaian stok di opsi dihitung server saat bayar.
 - Deploy ulang Code.gs (versi baru). Sheet Opsi dibuat otomatis.
+
+## Catatan versi v22: pembayaran biaya produksi tanpa hitungan ganda
+- Kategori Pengeluaran baru: **Upah Produksi (di HPP)**, **Kemasan & Label (di HPP)**, **Biaya Produksi Lain (di HPP)**. Kategori apa pun yang berakhiran "(di HPP)" tidak dihitung sebagai biaya operasional di Laba Rugi, tetapi tetap mengurangi kas / saldo rekening.
+- Laba Rugi menampilkan kartu **Biaya produksi yang sudah di HPP**: dibayar vs tercatat di HPP, beserta selisihnya.
+- Peringatan otomatis bila Pengeluaran menyebut upah / kemasan tetapi dicatat sebagai biaya operasional biasa.
+- Deploy ulang Code.gs (versi baru).
